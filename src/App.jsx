@@ -6,7 +6,6 @@ import Navbar from './sections/Navbar';
 import Hero from './sections/Hero';
 import Pontianak3DScene from './components/ui/Pontianak3DScene';
 import SectionTransition3D from './components/ui/SectionTransition3D';
-import FloatingSectionNav from './components/ui/FloatingSectionNav';
 
 // Lazy loading components that are below the fold to improve LCP and TBT
 const About = lazy(() => import('./sections/About'));
@@ -82,7 +81,6 @@ function App() {
 
       <div className="relative z-10">
         <Navbar t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
-        <FloatingSectionNav />
         
         <Hero t={t} />
         
