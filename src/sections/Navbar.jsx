@@ -138,54 +138,105 @@ const Navbar = ({ t, lang, setLang, theme, setTheme }) => {
         </div>
       </nav>
 
-      {/* Editorial Fullscreen Navigation Drawer (Desktop & Mobile) */}
+      {/* Right-Side Slide-In Editorial Sidebar (iqmal.dev style) */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[55] bg-white/90 dark:bg-[#06080f]/92 backdrop-blur-2xl flex flex-col justify-center px-6 sm:px-12 overflow-y-auto py-24"
-          >
-            {/* Subtle Ambient Orbs */}
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+          <>
+            {/* Blurred Backdrop on Left Side */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={closeMenu}
+              className="fixed inset-0 z-[65] bg-black/35 backdrop-blur-md"
+            />
 
-            <div className="max-w-5xl mx-auto w-full relative z-10">
-              <p className="text-[11px] font-mono tracking-[0.25em] uppercase text-zinc-400 mb-6">
-                NAVIGATION // SELECT SECTION
-              </p>
+            {/* Right Sidebar Panel */}
+            <motion.aside
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 280, damping: 32 }}
+              className="fixed top-0 right-0 bottom-0 z-[70] w-full sm:w-[430px] md:w-[480px] bg-[#141416] text-white border-l border-zinc-800/80 shadow-2xl flex flex-col justify-between px-8 sm:px-12 py-8 overflow-y-auto"
+            >
+              {/* Top Close Pill */}
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={closeMenu}
+                  aria-label="Close Navigation Menu"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100 text-zinc-950 hover:bg-orange-500 hover:text-white transition-all font-mono text-xs font-bold tracking-[0.18em] uppercase shadow-lg active:scale-95"
+                >
+                  <span>CLOSE</span>
+                  <X size={15} />
+                </button>
+              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2">
+              {/* Large Uppercase Numbered Navigation Links */}
+              <div className="my-auto py-8 flex flex-col gap-1.5">
                 {navLinks.map((link, idx) => (
                   <motion.a
                     key={link.href}
                     href={link.href}
                     onClick={closeMenu}
                     aria-label={link.aria}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: 24 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.04 * idx, duration: 0.35 }}
-                    className="group flex items-center justify-between py-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80 hover:border-orange-500 transition-colors"
+                    transition={{ delay: 0.04 * idx + 0.08, duration: 0.35 }}
+                    className="group flex items-center justify-between py-1.5"
                   >
-                    <div className="flex items-baseline gap-4">
-                      <span className="font-mono text-xs text-zinc-400 group-hover:text-orange-500 transition-colors">
-                        {link.num}
-                      </span>
-                      <span className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-white group-hover:text-orange-500 group-hover:translate-x-2 transition-all duration-300">
-                        {link.name}
-                      </span>
-                    </div>
-                    <ArrowUpRight
-                      size={20}
-                      className="text-zinc-400 group-hover:text-orange-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                    />
+                    <span className="text-3xl sm:text-4xl font-semibold uppercase tracking-tight text-zinc-100 group-hover:text-orange-400 group-hover:translate-x-2 transition-all duration-300">
+                      {link.name}
+                    </span>
+                    <span className="font-mono text-xs text-zinc-500 group-hover:text-orange-400 transition-colors">
+                      {link.num}
+                    </span>
                   </motion.a>
                 ))}
               </div>
-            </div>
-          </motion.div>
+
+              {/* Bottom Socials Footer */}
+              <div className="pt-6 border-t border-zinc-800/80">
+                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-zinc-500 mb-3">
+                  SOCIALS
+                </p>
+                <div className="flex flex-wrap items-center gap-5 font-mono text-xs tracking-wider uppercase text-zinc-300">
+                  <a
+                    href="/CV_Danial_Gibran.pdf"
+                    download="CV_Danial_Gibran.pdf"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    RESUME
+                  </a>
+                  <a
+                    href="https://github.com/danialg1"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    GITHUB
+                  </a>
+                  <a
+                    href="https://www.instagram.com/danial_g1bran/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    INSTAGRAM
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@suka_bola14"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    YOUTUBE
+                  </a>
+                </div>
+              </div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </>
