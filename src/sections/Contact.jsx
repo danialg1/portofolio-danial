@@ -14,8 +14,18 @@ const Contact = ({ t }) => {
     
     // Memberikan efek delay agar interaktif dan memuaskan secara visual
     setTimeout(() => {
-      const text = `Halo Danial,%0A%0ASaya *${formData.name}* (${formData.email}).%0A%0A${formData.message}`;
-      window.open(`https://wa.me/62895704121560?text=${text}`, '_blank');
+      const messageTemplate = [
+        `Halo Danial! 👋`,
+        ``,
+        `Perkenalkan, saya *${formData.name}* (${formData.email}). Saya mengunjungi website portofolio Anda dan tertarik untuk berdiskusi lebih lanjut.`,
+        ``,
+        `📌 *Pesan / Rencana Proyek:*`,
+        `${formData.message}`,
+        ``,
+        `Terima kasih! Ditunggu responnya ya. 🚀`
+      ].join('\n');
+
+      window.open(`https://wa.me/62895704121560?text=${encodeURIComponent(messageTemplate)}`, '_blank');
       setIsSubmitting(false);
       setFormData({ name: '', email: '', message: '' }); // Reset form
     }, 1500);
@@ -67,7 +77,7 @@ const Contact = ({ t }) => {
                   </div>
                 </a>
 
-                <a href="https://wa.me/62895704121560" aria-label="Contact via WhatsApp at +62 895-7041-21560" target="_blank" rel="noreferrer" className="flex items-center space-x-4 group">
+                <a href={`https://wa.me/62895704121560?text=${encodeURIComponent('Halo Danial! 👋 Saya melihat website portofolio Anda dan tertarik untuk berdiskusi mengenai proyek / kolaborasi.')}`} aria-label="Contact via WhatsApp at +62 895-7041-21560" target="_blank" rel="noreferrer" className="flex items-center space-x-4 group">
                   <div className="w-14 h-14 bg-orange-500/10 text-orange-500 rounded-2xl flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-all" aria-hidden="true">
                     <MessageSquare size={24} />
                   </div>
