@@ -1,4 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { dict } from './data/constants';
 
 import Navbar from './sections/Navbar';
@@ -11,6 +12,7 @@ const Education = lazy(() => import('./sections/Education'));
 const Projects = lazy(() => import('./sections/Projects'));
 const Stack = lazy(() => import('./sections/Stack'));
 const YoutubeSection = lazy(() => import('./sections/YoutubeSection'));
+const GithubTerminal = lazy(() => import('./sections/GithubTerminal'));
 const WorldCup = lazy(() => import('./sections/WorldCup'));
 const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
@@ -20,8 +22,8 @@ function App() {
   const [lang, setLang] = useState('id');
   const t = dict[lang];
 
-  // State for Theme: default 'light' to match the clean look of the reference
-  const [theme, setTheme] = useState('light');
+  // State for Theme: default 'dark'
+  const [theme, setTheme] = useState('dark');
 
   // Effect to apply theme class and HTML lang attribute
   useEffect(() => {
@@ -38,6 +40,14 @@ function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Scroll progress bar animation
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
   // Audio state
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = React.useRef(null);
@@ -53,6 +63,11 @@ function App() {
 
   return (
     <main className="bg-background-light dark:bg-background-dark min-h-screen text-zinc-900 dark:text-zinc-300 font-sans relative overflow-x-hidden selection:bg-orange-500/30 selection:text-orange-500 transition-colors duration-500 ease-in-out">
+      {/* Top Animated Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-400 origin-left z-[70] pointer-events-none"
+      />
       
       <audio ref={audioRef} loop preload="none">
         <source src="/musik.mp3?v=4" type="audio/mpeg" />
@@ -70,6 +85,7 @@ function App() {
         <Education t={t} />
         <Projects t={t} />
         <Stack t={t} lang={lang} />
+        <GithubTerminal lang={lang} />
         <YoutubeSection t={t} />
         
         {/* World Cup 2026 Dashboard Integration */}

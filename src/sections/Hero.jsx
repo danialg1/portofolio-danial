@@ -125,15 +125,15 @@ const Hero = ({ t }) => {
           <div className="absolute w-[300px] h-[300px] md:w-[450px] md:h-[450px] blob-shape animate-blob opacity-80 dark:opacity-60 pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(249,115,22,1) 30%, rgba(249,115,22,0.6) 80%, rgba(249,115,22,0) 100%)', willChange: 'transform, border-radius' }}></div>
           
           {/* Profile Picture */}
-          <div className="relative w-[280px] h-[350px] md:w-[360px] md:h-[450px] z-20 transition-transform hover:scale-105 duration-500 flex justify-center items-end pointer-events-none">
+          <div className="relative w-[280px] h-[350px] md:w-[340px] md:h-[430px] z-20 transition-transform hover:scale-105 duration-500 rounded-[2.5rem] overflow-hidden border-2 border-orange-500/40 shadow-[0_20px_50px_rgba(249,115,22,0.25)] bg-zinc-900">
             <img 
-              src="/profil_transparent.webp" 
+              src="/profil.jpg" 
               alt="Danial Gibran - Profile Photo" 
               fetchPriority="high"
               decoding="async"
-              width="360"
-              height="450"
-              className="w-[150%] h-[150%] scale-[1.3] translate-y-6 md:translate-y-8 object-contain object-bottom drop-shadow-[0_20px_30px_rgba(0,0,0,0.3)] pointer-events-auto"
+              width="340"
+              height="430"
+              className="w-full h-full object-cover object-top"
             />
           </div>
 

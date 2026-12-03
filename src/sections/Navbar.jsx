@@ -52,6 +52,7 @@ const Navbar = ({ t, lang, setLang, theme, setTheme }) => {
     { name: t.education ? t.education.title.split(' ')[0] : 'Education', href: '#education', aria: 'Navigate to Education' },
     { name: t.nav.projects, href: '#projects', aria: 'Navigate to Projects' },
     { name: t.stack && t.stack.title ? t.stack.title.split(' ')[0] + ' & Certs' : 'Skills & Certs', href: '#stack', aria: 'Navigate to Skills and Certificates' },
+    { name: 'GitHub', href: '#github', aria: 'Navigate to GitHub & Terminal' },
     { name: t.nav.contact, href: '#contact', aria: 'Navigate to Contact' },
   ];
 
