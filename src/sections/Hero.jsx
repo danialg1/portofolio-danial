@@ -461,6 +461,25 @@ const Hero = ({ t }) => {
           </motion.div>
         </motion.div>
       </div>
+
+      {/* Editorial Scroll Down Indicator */}
+      <motion.a
+        href="#about"
+        aria-label="Scroll down to About section"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1, duration: 0.6 }}
+        className="hidden sm:flex flex-col items-center gap-2 absolute bottom-6 left-1/2 -translate-x-1/2 z-30 text-zinc-400 hover:text-orange-500 transition-colors"
+      >
+        <div className="w-5 h-8 rounded-full border border-zinc-400/60 dark:border-zinc-600 flex justify-center pt-1.5">
+          <motion.span
+            animate={{ y: [0, 10, 0], opacity: [1, 0.2, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-1 h-1.5 rounded-full bg-orange-500"
+          />
+        </div>
+        <span className="text-[10px] font-mono tracking-[0.25em] uppercase">Scroll Down</span>
+      </motion.a>
     </section>
   );
 };
