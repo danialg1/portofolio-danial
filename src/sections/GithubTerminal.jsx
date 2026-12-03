@@ -52,6 +52,11 @@ const ASCII_DANIAL = [
 const GithubTerminal = ({ lang = 'id' }) => {
   const [profile, setProfile] = useState(FALLBACK_PROFILE);
   const [repos, setRepos] = useState([]);
+  const [contributions, setContributions] = useState([]);
+  const [totalContributions, setTotalContributions] = useState(94);
+  const [longestStreak, setLongestStreak] = useState(3);
+  const [activePercent, setActivePercent] = useState(14);
+  const [hoveredDay, setHoveredDay] = useState(null);
   const [copied, setCopied] = useState(false);
   const [inputCmd, setInputCmd] = useState('');
   const [history, setHistory] = useState([
@@ -86,6 +91,39 @@ const GithubTerminal = ({ lang = 'id' }) => {
       }
     };
     fetchGithub();
+
+    const fetchContributions = async () => {
+      try {
+        const res = await fetch('https://github-contributions-api.jogruber.de/v4/danialg1?y=last');
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = data?.contributions;
+        if (!Array.isArray(list) || !list.length || !active) return;
+
+        setContributions(list);
+        const total = list.reduce((sum, d) => sum + (d.count || 0), 0);
+        setTotalContributions(total);
+
+        let maxStreak = 0;
+        let currStreak = 0;
+        let activeDaysCount = 0;
+        list.forEach((d) => {
+          if (d.count > 0) {
+            activeDaysCount++;
+            currStreak++;
+            if (currStreak > maxStreak) maxStreak = currStreak;
+          } else {
+            currStreak = 0;
+          }
+        });
+        setLongestStreak(maxStreak);
+        setActivePercent(Math.max(1, Math.round((activeDaysCount / list.length) * 100)));
+      } catch {
+        // Keep fallback values silently if offline
+      }
+    };
+    fetchContributions();
+
     return () => {
       active = false;
     };
@@ -557,6 +595,196 @@ const GithubTerminal = ({ lang = 'id' }) => {
             </div>
           </motion.div>
         </div>
+
+        {/* GitHub Contributions Heatmap Bento (iqmal.dev style, Light & Dark Adaptive) */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.65 }}
+          className="mt-16 relative"
+        >
+          {/* Subtle Oversized Watermark */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute -top-8 left-0 right-0 text-center text-5xl sm:text-7xl md:text-8xl font-black tracking-widest text-zinc-900/[0.04] dark:text-white/[0.03] uppercase overflow-hidden"
+          >
+            CONTRIBUTIONS
+          </div>
+
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800/80 mb-8">
+            <div>
+              <p className="text-[11px] font-mono tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400 mb-1">
+                CODING ACTIVITY
+              </p>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-white tracking-tight">
+                GITHUB CONTRIBUTIONS
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-xs sm:text-right">
+              {isId
+                ? 'Pelacak aktivitas open-source menampilkan commit, pull request, dan kontribusi kode.'
+                : 'Open-source activity tracker showing commits, pull requests, and code reviews.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left Stats Column */}
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              <div className="flex-1 rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-xl p-6 shadow-lg flex flex-col justify-center">
+                <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400 mb-2">
+                  LAST 365 DAYS
+                </p>
+                <p className="text-5xl font-semibold text-zinc-900 dark:text-white tracking-tight">
+                  {totalContributions}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
+                  {isId ? 'kontribusi dalam setahun terakhir' : 'contributions in the last year'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-xl p-5 shadow-lg">
+                  <p className="text-[10px] font-mono tracking-[0.18em] uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">
+                    LONGEST STREAK
+                  </p>
+                  <p className="text-2xl font-semibold text-zinc-900 dark:text-white">
+                    {longestStreak} {isId ? 'hari' : 'days'}
+                  </p>
+                </div>
+                <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-xl p-5 shadow-lg">
+                  <p className="text-[10px] font-mono tracking-[0.18em] uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">
+                    ACTIVE DAYS
+                  </p>
+                  <p className="text-2xl font-semibold text-zinc-900 dark:text-white">
+                    {activePercent}%
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Heatmap Column */}
+            <div className="lg:col-span-8 rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white/90 dark:bg-zinc-900/80 backdrop-blur-xl p-6 shadow-lg flex flex-col justify-between">
+              <div className="overflow-x-auto pb-2">
+                {(() => {
+                  // Build 52 weeks x 7 days grid (from live API or deterministic fallback)
+                  const days =
+                    contributions.length >= 350
+                      ? contributions.slice(-364)
+                      : Array.from({ length: 364 }, (_, i) => {
+                          const d = new Date();
+                          d.setDate(d.getDate() - (363 - i));
+                          const seed = (i * 17 + 13) % 19;
+                          const count = seed < 13 ? 0 : seed === 13 || seed === 14 ? 1 : seed < 17 ? 2 : 4;
+                          return {
+                            date: d.toISOString().slice(0, 10),
+                            count,
+                            level: count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : 4,
+                          };
+                        });
+
+                  const weeks = [];
+                  for (let i = 0; i < days.length; i += 7) {
+                    weeks.push(days.slice(i, i + 7));
+                  }
+
+                  const levelClass = (lvl) => {
+                    switch (lvl) {
+                      case 1:
+                        return 'bg-emerald-200 dark:bg-emerald-900/70';
+                      case 2:
+                        return 'bg-emerald-400 dark:bg-emerald-700';
+                      case 3:
+                        return 'bg-emerald-500 dark:bg-emerald-500';
+                      case 4:
+                        return 'bg-emerald-600 dark:bg-emerald-400';
+                      default:
+                        return 'bg-zinc-200/80 dark:bg-zinc-800/80';
+                    }
+                  };
+
+                  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                  return (
+                    <div className="min-w-[640px]">
+                      {/* Month Labels */}
+                      <div className="flex justify-between text-[10px] font-mono text-zinc-400 pl-8 mb-2">
+                        {weeks.map((wk, wIdx) => {
+                          const firstDay = wk[0];
+                          if (!firstDay) return <span key={wIdx} />;
+                          const dt = new Date(firstDay.date);
+                          const showMonth = dt.getDate() <= 7;
+                          return (
+                            <span key={wIdx} className="w-3 text-left">
+                              {showMonth ? months[dt.getMonth()] : ''}
+                            </span>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex gap-2">
+                        {/* Weekday Labels */}
+                        <div className="flex flex-col justify-between text-[10px] font-mono text-zinc-400 py-1 pr-1">
+                          <span>Mon</span>
+                          <span>Wed</span>
+                          <span>Fri</span>
+                        </div>
+
+                        {/* 52 Weeks Columns */}
+                        <div className="flex-1 grid grid-cols-[repeat(52,minmax(0,1fr))] gap-1">
+                          {weeks.map((wk, wIdx) => (
+                            <div key={wIdx} className="grid grid-rows-7 gap-1">
+                              {wk.map((day, dIdx) => (
+                                <div
+                                  key={day.date || dIdx}
+                                  onMouseEnter={() => setHoveredDay(day)}
+                                  onMouseLeave={() => setHoveredDay(null)}
+                                  title={`${day.count} contributions on ${day.date}`}
+                                  className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[3px] transition-transform duration-150 hover:scale-125 ${levelClass(
+                                    day.level
+                                  )}`}
+                                />
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Footer: Handle, Hover Tooltip & Legend */}
+              <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://github.com/danialg1"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-orange-500 transition-colors font-semibold"
+                  >
+                    @danialg1
+                  </a>
+                  {hoveredDay && (
+                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                      {hoveredDay.count} {isId ? 'kontribusi pada' : 'contributions on'} {hoveredDay.date}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <span>Less</span>
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-zinc-200/80 dark:bg-zinc-800/80" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-200 dark:bg-emerald-900/70" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 dark:bg-emerald-700" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-600 dark:bg-emerald-400" />
+                  <span>More</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
