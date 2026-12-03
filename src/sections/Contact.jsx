@@ -32,7 +32,7 @@ const Contact = ({ t }) => {
   };
 
   return (
-    <section id="contact" className="py-24 px-6 bg-white dark:bg-[#09090b]">
+    <section id="contact" className="py-24 px-6 bg-white/80 dark:bg-[#09090b]/75 backdrop-blur-[2px]">
       <div className="max-w-7xl mx-auto">
         
         {/* Header */}

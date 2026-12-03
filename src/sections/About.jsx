@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Download, CheckCircle2, FolderCheck, Smile } from 'lucide-react';
+import { Download, CheckCircle2, FolderCheck, Smile, Code2, ArrowUpRight, MessageSquare } from 'lucide-react';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 
 const About = ({ t }) => {
+  const portraitRef = useRef(null);
+  const [cursor, setCursor] = useState({ x: 160, y: 180, active: false });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  const handleMouseMove = (e) => {
+    const rect = portraitRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setCursor({ x, y, active: true });
+    setTilt({
+      rx: -((y / rect.height) - 0.5) * 14,
+      ry: ((x / rect.width) - 0.5) * 14,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setCursor((prev) => ({ ...prev, active: false }));
+    setTilt({ rx: 0, ry: 0 });
+  };
   const statsData = [
     { target: 6, suffix: t.about.year, label: 'Video Editing', img: '/video.jpg' },
     { target: 3, suffix: t.about.year, label: 'Web Programming', img: '/web.jpg' },
@@ -16,8 +36,12 @@ const About = ({ t }) => {
   ];
 
   return (
-    <section id="about" className="py-24 px-6 bg-zinc-50 dark:bg-zinc-900/50">
-      <div className="max-w-7xl mx-auto">
+    <section id="about" className="py-24 px-6 bg-zinc-50/80 dark:bg-[#070a12]/80 backdrop-blur-[2px] relative overflow-hidden">
+      {/* Subtle Cosmic Ambient Glows */}
+      <div className="absolute -left-24 top-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -right-24 bottom-1/3 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Header */}
         <motion.div 
@@ -25,7 +49,7 @@ const About = ({ t }) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-14"
         >
           <p className="text-orange-500 font-bold tracking-widest uppercase mb-2">{t.about.title}</p>
           <h2 className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-white">
@@ -33,63 +57,137 @@ const About = ({ t }) => {
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        {/* 3-Column Editorial About Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
-          {/* Illustration Left */}
+          {/* Left Column: Intro & Primary CTA */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-4 space-y-6 text-center lg:text-left"
+          >
+            <div className="space-y-1">
+              <p className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">
+                Hi, I&apos;m
+              </p>
+              <h3 className="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white leading-[1.1] tracking-tight">
+                Danial
+                <span className="block">Gibran</span>
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-orange-500/25 transition-all hover:scale-105 active:scale-95"
+              >
+                <MessageSquare size={18} />
+                <span>{t.hero?.btnContact || 'Hubungi Saya'}</span>
+              </a>
+              <a
+                href="/CV_Danial_Gibran.pdf"
+                download="CV_Danial_Gibran.pdf"
+                className="inline-flex items-center gap-2 bg-zinc-200/80 dark:bg-zinc-900/90 hover:bg-zinc-300 dark:hover:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 px-5 py-3 rounded-xl font-bold transition-all"
+              >
+                <Download size={17} />
+                <span>{t.about.cv}</span>
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Center Column: Interactive 3D Spider-Man Cursor-Reveal Portrait */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="relative flex justify-center items-center order-2 lg:order-1"
+            style={{ perspective: 1000 }}
+            className="lg:col-span-4 flex justify-center items-center"
           >
-            <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/20 to-transparent rounded-full blur-3xl"></div>
-            <img 
-              src="/illustration.webp" 
-              alt="Cyber Security Illustration" 
-              loading="lazy"
-              className="relative z-10 w-full max-w-md object-contain hover:-translate-y-4 transition-transform duration-700 drop-shadow-2xl"
-            />
+            <div
+              ref={portraitRef}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: cursor.active ? 'transform 0.08s ease-out' : 'transform 0.5s ease-out',
+              }}
+              className="relative w-[290px] h-[380px] md:w-[340px] md:h-[440px] cursor-crosshair select-none"
+            >
+              <img 
+                src="/profil_cutout.png" 
+                alt="Danial Gibran" 
+                loading="lazy"
+                className="w-full h-full object-contain object-bottom drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)] pointer-events-none"
+              />
+              <img
+                src="/profil_spiderman_cutout.png"
+                alt="Danial Gibran Spider-Man"
+                loading="lazy"
+                style={{
+                  opacity: cursor.active ? 1 : 0,
+                  WebkitMaskImage: `radial-gradient(circle 95px at ${cursor.x}px ${cursor.y}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0) 100%)`,
+                  maskImage: `radial-gradient(circle 95px at ${cursor.x}px ${cursor.y}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0) 100%)`,
+                  transition: 'opacity 0.2s ease',
+                }}
+                className="absolute inset-0 w-full h-full object-contain object-bottom pointer-events-none"
+              />
+              {cursor.active && (
+                <div
+                  style={{
+                    left: cursor.x,
+                    top: cursor.y,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  className="absolute w-44 h-44 rounded-full pointer-events-none border border-red-500/45 shadow-[0_0_35px_rgba(239,68,68,0.45)] mix-blend-screen"
+                />
+              )}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#070a12] via-[#070a12]/60 to-transparent" />
+            </div>
           </motion.div>
 
-          {/* Text Right */}
+          {/* Right Column: Bio & View Projects CTA */}
           <motion.div 
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="space-y-6 order-1 lg:order-2"
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-4 space-y-5"
           >
-            <p className="text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed">
               {t.about.p1}
             </p>
-            <p className="text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {t.about.p2}
             </p>
             
-            <ul className="space-y-3 mt-4 mb-8">
-              <li className="flex items-center space-x-3 text-zinc-700 dark:text-zinc-300">
-                <CheckCircle2 className="text-orange-500" size={20} />
+            <ul className="space-y-2.5 pt-1">
+              <li className="flex items-center space-x-2.5 text-sm text-zinc-700 dark:text-zinc-300">
+                <CheckCircle2 className="text-orange-500 shrink-0" size={18} />
                 <span>Web Penetration Testing</span>
               </li>
-              <li className="flex items-center space-x-3 text-zinc-700 dark:text-zinc-300">
-                <CheckCircle2 className="text-orange-500" size={20} />
+              <li className="flex items-center space-x-2.5 text-sm text-zinc-700 dark:text-zinc-300">
+                <CheckCircle2 className="text-orange-500 shrink-0" size={18} />
                 <span>Secure API Development</span>
               </li>
-              <li className="flex items-center space-x-3 text-zinc-700 dark:text-zinc-300">
-                <CheckCircle2 className="text-orange-500" size={20} />
+              <li className="flex items-center space-x-2.5 text-sm text-zinc-700 dark:text-zinc-300">
+                <CheckCircle2 className="text-orange-500 shrink-0" size={18} />
                 <span>Modern Frontend Architecture</span>
               </li>
             </ul>
 
-            <a 
-              href="/CV_Danial_Gibran.pdf" 
-              download="CV_Danial_Gibran.pdf"
-              className="inline-flex items-center space-x-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-6 py-3 rounded-full font-bold hover:bg-orange-500 dark:hover:bg-orange-500 hover:text-white transition-colors"
-            >
-              <Download size={18} />
-              <span>{t.about.cv}</span>
-            </a>
+            <div className="pt-2">
+              <a 
+                href="#projects" 
+                className="inline-flex items-center gap-2 bg-zinc-900/90 dark:bg-zinc-900/80 border border-zinc-700/80 hover:border-orange-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all hover:shadow-lg hover:shadow-orange-500/15"
+              >
+                <Code2 size={16} className="text-orange-400" />
+                <span>{t.hero?.btnProject || 'Lihat Projek'}</span>
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
           </motion.div>
 
         </div>

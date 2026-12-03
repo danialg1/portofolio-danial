@@ -188,7 +188,7 @@ const GithubTerminal = ({ lang = 'id' }) => {
   };
 
   return (
-    <section id="github" className="py-24 px-6 relative overflow-hidden bg-zinc-50/70 dark:bg-[#09090b]">
+    <section id="github" className="py-24 px-6 relative overflow-hidden bg-zinc-50/70 dark:bg-[#09090b]/70 backdrop-blur-[2px]">
       {/* Ambient Animated Background Glow */}
       <motion.div
         aria-hidden="true"

@@ -4,7 +4,9 @@ import { dict } from './data/constants';
 
 import Navbar from './sections/Navbar';
 import Hero from './sections/Hero';
-import { WorldCupTheme } from './components/ui/WorldCupTheme';
+import Pontianak3DScene from './components/ui/Pontianak3DScene';
+import SectionTransition3D from './components/ui/SectionTransition3D';
+import FloatingSectionNav from './components/ui/FloatingSectionNav';
 
 // Lazy loading components that are below the fold to improve LCP and TBT
 const About = lazy(() => import('./sections/About'));
@@ -13,7 +15,7 @@ const Projects = lazy(() => import('./sections/Projects'));
 const Stack = lazy(() => import('./sections/Stack'));
 const YoutubeSection = lazy(() => import('./sections/YoutubeSection'));
 const GithubTerminal = lazy(() => import('./sections/GithubTerminal'));
-const WorldCup = lazy(() => import('./sections/WorldCup'));
+const Pontianak3D = lazy(() => import('./sections/Pontianak3D'));
 const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
 
@@ -62,7 +64,12 @@ function App() {
   };
 
   return (
-    <main className="bg-background-light dark:bg-background-dark min-h-screen text-zinc-900 dark:text-zinc-300 font-sans relative overflow-x-hidden selection:bg-orange-500/30 selection:text-orange-500 transition-colors duration-500 ease-in-out">
+    <main className="bg-background-light dark:bg-[#06080f] min-h-screen text-zinc-900 dark:text-zinc-300 font-sans relative overflow-x-hidden selection:bg-orange-500/30 selection:text-orange-500 transition-colors duration-500 ease-in-out">
+      {/* Persistent Scroll-Reactive 3D Globe & Pontianak Background */}
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-35 dark:opacity-55">
+        <Pontianak3DScene mode="background" className="w-full h-full" />
+      </div>
+
       {/* Top Animated Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
@@ -73,27 +80,40 @@ function App() {
         <source src="/musik.mp3?v=4" type="audio/mpeg" />
       </audio>
 
-      {/* World Cup 2026 Theme Injection */}
-      <WorldCupTheme />
-
-      <Navbar t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
-      
-      <Hero t={t} />
-      
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div></div>}>
-        <About t={t} />
-        <Education t={t} />
-        <Projects t={t} />
-        <Stack t={t} lang={lang} />
-        <GithubTerminal lang={lang} />
-        <YoutubeSection t={t} />
+      <div className="relative z-10">
+        <Navbar t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+        <FloatingSectionNav />
         
-        {/* World Cup 2026 Dashboard Integration */}
-        <WorldCup lang={lang} />
-
-        <Contact t={t} />
-        <Footer />
-      </Suspense>
+        <Hero t={t} />
+        
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div></div>}>
+          <SectionTransition3D direction="left">
+            <About t={t} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="right">
+            <Education t={t} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="left">
+            <Projects t={t} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="right">
+            <Stack t={t} lang={lang} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="left">
+            <GithubTerminal lang={lang} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="center">
+            <Pontianak3D lang={lang} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="right">
+            <YoutubeSection t={t} />
+          </SectionTransition3D>
+          <SectionTransition3D direction="center">
+            <Contact t={t} />
+          </SectionTransition3D>
+          <Footer />
+        </Suspense>
+      </div>
       
       {/* Floating Music Button */}
       <button
